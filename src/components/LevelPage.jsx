@@ -162,7 +162,12 @@ function LevelInner({
   const ctx = useMemo(() => ({ language: lang, levelIndex: idx, uiLang, level }), [lang, idx, uiLang, level]);
 
   const overview = useServerData(loadOverview, ctx, !isLocked);
-  const lesson = useServerData(loadFullLesson, ctx, !isLocked);
+  // Ask for the full lesson only after the lesson cards have arrived (or
+  // failed), so the free AI limits are not hit by two big requests at once.
+  const levelKey = `${lang}|${idx}|${uiLang}`;
+  const [lessonKey, setLessonKey] = useState("");
+  if ((overview.value || overview.error) && lessonKey !== levelKey) setLessonKey(levelKey);
+  const lesson = useServerData(loadFullLesson, ctx, !isLocked && lessonKey === levelKey);
   const practice = useServerData(loadPractice, ctx, !isLocked && !!visited.practice);
 
   const tutor = useChat(`Hi ${username}! Today is **${level.title}**. Ask me anything while you read. I can also explain in Urdu.`);
