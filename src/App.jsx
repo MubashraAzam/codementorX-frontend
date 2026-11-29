@@ -6,6 +6,7 @@ import Dashboard from "./components/Dashboard";
 import LevelPage from "./components/LevelPage";
 import VerifyCertificate from "./components/VerifyCertificate";
 import VerifyEmail from "./components/VerifyEmail";
+import ResetPassword from "./components/ResetPassword";
 import RoadmapPage from "./components/RoadmapPage";
 import { fetchCurriculum } from "./utils/curriculum";
 import AnimatedBackground from "./components/AnimatedBackground";
@@ -368,6 +369,10 @@ export default function App() {
                 />
               </ProtectedRoute>
             }
+          />
+          <Route
+            path="/reset-password/:token"
+            element={<ResetPassword />}
           />
           <Route
             path="/verify-email/:token"

@@ -143,7 +143,9 @@
 .ops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
 .cmxl .opc{perspective:600px;height:92px}
 .cmxl .opc .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
-.cmxl .opc:hover .in,.cmxl .opc.flip .in{transform:rotateY(180deg)}
+.cmxl .opc{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cmxl .opc.flip .in{transform:rotateY(180deg)}
+@media (hover:hover){.cmxl .opc:not(.flip):hover .in{transform:rotateY(12deg)}}
 .cmxl .opc .fa{position:absolute;inset:0;border-radius:16px;border:1px solid var(--line);background:var(--inner);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;backface-visibility:hidden}
 .cmxl .opc .fa b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;color:var(--accent)}
 .cmxl .opc .fa span{font-size:12px;font-weight:700;color:var(--muted)}

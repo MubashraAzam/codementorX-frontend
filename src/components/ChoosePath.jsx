@@ -141,6 +141,12 @@ async function saveChoice(id) {
   }
 }
 
+// Card size for the phone / tablet grid (3 columns, 2 rows)
+function gridOf(stageW) {
+  const s = Math.min(0.72, Math.max(0.4, (stageW - 56) / (3 * 232)));
+  return { s, cw: 232 * s, ch: 330 * s, height: 20 + 2 * 330 * s + 14 + 40 };
+}
+
 // Smooth scroll inside an element (used when a card is picked)
 function glideScroll(el, to, ms) {
   if (!el) return;
@@ -318,9 +324,14 @@ export default function ChoosePath({ username = "Student", onSelectPath, enrollm
       const m = (others.length - 1) / 2;
       return { t: `translate(${-390 + (j - m) * 88}px,322px) rotate(${(j - m) * 4}deg) scale(.4)`, z: 20 + j };
     }
-    // 6 cards: a little tighter, and nudged right so the teacher on the left stays visible
-    const s = Math.max(k, 0.55), ox = narrow ? 0 : 36 * k;
-    const gap = narrow ? Math.min(150, (stageW - 232 * s - 48) / (n - 1) / k) : 160; // phones: all 6 cards fit the screen
+    // phones and tablets: a neat 3 x 2 grid, so every card is fully visible and easy to tap
+    if (narrow) {
+      const g = gridOf(stageW), col = slot % 3, row = Math.floor(slot / 3);
+      const x = (col - 1) * (g.cw + 12), y = 20 + g.ch / 2 + row * (g.ch + 14) - 230;
+      return { t: `translate(${x}px,${y}px) rotate(${(col - 1) * 2}deg) scale(${g.s})`, z: 10 + slot };
+    }
+    // laptops: the fan. 6 cards: a little tighter, and nudged right so the teacher on the left stays visible
+    const s = Math.max(k, 0.55), ox = 36 * k, gap = 160;
     if (hovered === id) return { t: `translate(${d * gap * k + ox}px,${(Math.abs(d) * 22 + 30) * k - 40}px) rotate(0deg) scale(${1.07 * s})`, z: 40 };
     return { t: `translate(${d * gap * k + ox}px,${(Math.abs(d) * 22 + 30) * k}px) rotate(${d * 6}deg) scale(${s})`, z: 10 + slot };
   };
@@ -407,7 +418,7 @@ export default function ChoosePath({ username = "Student", onSelectPath, enrollm
         </div>
       </div>
 
-      <div className="stage" ref={stageRef}>
+      <div className="stage" ref={stageRef} style={narrow && mode === "fan" ? { minHeight: gridOf(stageW).height } : undefined}>
         <div className="mascot" aria-hidden="true">
           <div className="bob"><Mascot /></div>
           <div className="bubble" key={bubble.key}>{bubble.text}</div>
@@ -422,7 +433,7 @@ export default function ChoosePath({ username = "Student", onSelectPath, enrollm
               className={`card c-${l.id}${spinning[l.id] ? " spinning" : ""}${l.id === current ? " picked" : ""}`}
               style={{ transform: p.t, zIndex: p.z, opacity: p.hidden ? 0 : 1, pointerEvents: p.hidden ? "none" : undefined }}
               onClick={() => pick(l.id)}
-              onMouseEnter={() => mode === "fan" && !shuffle && setHovered(l.id)}
+              onMouseEnter={() => mode === "fan" && !shuffle && !narrow && setHovered(l.id)}
               onMouseLeave={() => setHovered((h) => (h === l.id ? null : h))}
               aria-label={`${l.name} track${isEnrolled(l.id) ? " (enrolled)" : ""}`}
             >
@@ -454,7 +465,7 @@ export default function ChoosePath({ username = "Student", onSelectPath, enrollm
               className={`card c-roadmap${spinning[ROADMAP.id] ? " spinning" : ""}${isRoadmap ? " picked" : ""}`}
               style={{ transform: p.t, zIndex: p.z, opacity: p.hidden ? 0 : 1, pointerEvents: p.hidden ? "none" : undefined }}
               onClick={() => pick(ROADMAP.id)}
-              onMouseEnter={() => mode === "fan" && !shuffle && setHovered(ROADMAP.id)}
+              onMouseEnter={() => mode === "fan" && !shuffle && !narrow && setHovered(ROADMAP.id)}
               onMouseLeave={() => setHovered((h) => (h === ROADMAP.id ? null : h))}
               aria-label="AI Roadmap: a learning plan for any other language"
             >

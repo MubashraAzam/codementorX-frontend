@@ -124,6 +124,15 @@
 .cmxr .rm-err { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(229,72,77,.1); color: #D6336C; font-weight: 700; font-size: 13.5px; }
 .cmxr[data-theme="dark"] .rm-err { color: #FF8FA8; }
 
+/* ---------- weak topics (from the level tests) ---------- */
+.cmxr .rm-weak { padding: 18px 18px 16px; border: 2px dashed var(--accent2); }
+.cmxr .rm-weak h3 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
+.cmxr .rm-weak h3 svg { color: var(--accent); }
+.cmxr .rm-weak p { margin-top: 6px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.cmxr .rm-weak .rm-chips { margin-top: 10px; }
+.cmxr .rm-weak .rm-chips em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: .75; margin-left: 2px; }
+.cmxr .rm-weak .rm-btn { margin-top: 12px; width: 100%; }
+
 /* ---------- saved list ---------- */
 .cmxr .rm-saved { padding: 20px 16px 14px; }
 .cmxr .rm-saved h3 { padding: 0 6px; }

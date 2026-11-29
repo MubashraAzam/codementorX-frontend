@@ -127,9 +127,15 @@ const STEPS = [
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
+const SOCIAL = [{ name: "Google", Icon: FaGoogle }, { name: "Facebook", Icon: FaFacebook }, { name: "GitHub", Icon: FaGithub }, { name: "LinkedIn", Icon: FaLinkedin }];
+const SOCIAL_SOON = "Google, Facebook, GitHub and LinkedIn sign-in is coming in a later version. For now, please use your username or email.";
+// "/?login=1" (e.g. after resetting a password) opens the login popup straight away
+const wantsLogin = () => { try { return new URLSearchParams(window.location.search).get("login") === "1"; } catch { return false; } };
+
 export default function CodeMentorLanding({ onLogin, onRegister }) {
   const [step, setStep] = useState(0);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(wantsLogin);
+  const [forgot, setForgot] = useState({ open: false, email: "", status: "idle", message: "" });
   const [authPanel, setAuthPanel] = useState("login");
   const [scrolled, setScrolled] = useState(false);
   const [loginData, setLoginData] = useState({ username: "", password: "" });
@@ -169,7 +175,20 @@ export default function CodeMentorLanding({ onLogin, onRegister }) {
     return () => { document.body.style.overflow = ""; };
   }, [authOpen, authPanel]);
 
-  const openAuth = (panel) => { setAuthPanel(panel); setAuthOpen(true); };
+  const openAuth = (panel) => { setAuthPanel(panel); setAuthOpen(true); setForgot((f) => ({ ...f, open: false })); };
+
+  async function sendReset(e) {
+    e.preventDefault();
+    const email = forgot.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setForgot((f) => ({ ...f, status: "error", message: "Enter the email address of your account." })); return; }
+    setForgot((f) => ({ ...f, status: "sending", message: "" }));
+    try {
+      const res = await apiRequest("/api/auth/forgot-password", { method: "POST", body: { email }, auth: false });
+      setForgot((f) => ({ ...f, status: "sent", message: res.message }));
+    } catch (err) {
+      setForgot((f) => ({ ...f, status: "error", message: err.message || "Could not send the email. Please try again." }));
+    }
+  }
   const closeAuth = () => setAuthOpen(false);
 
   const scrollToSection = (id) => {
@@ -340,11 +359,11 @@ export default function CodeMentorLanding({ onLogin, onRegister }) {
                   {authLoading ? "Creating account..." : "Create account"}
                 </button>
                 <div className="cmxa-divider">OR REGISTER WITH</div>
+                {/* Social login is planned for a later version; until then the buttons explain that instead of opening other websites */}
                 <div className="cmxa-social">
-                  <a href="https://accounts.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><FaGoogle /></a>
-                  <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
-                  <a href="https://github.com/login" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a>
-                  <a href="https://www.linkedin.com/login" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
+                  {SOCIAL.map(({ name, Icon }) => (
+                    <button type="button" key={name} aria-label={`${name} (coming soon)`} onClick={() => setRegError(SOCIAL_SOON)}><Icon /></button>
+                  ))}
                 </div>
                 <p className="cmxa-switch">Have an account?{" "}
                   <a className="cmxa-link" href="#login" onClick={(e) => switchAuthPanel("login", e)}>Log in here</a>
@@ -354,6 +373,25 @@ export default function CodeMentorLanding({ onLogin, onRegister }) {
 
             {/* ---------------- LOGIN (right side) ---------------- */}
             <div className={`cmxa-pane login ${authPanel === "login" ? "active" : ""}`} inert={authPanel !== "login"}>
+              {forgot.open ? (
+                <form className="cmxa-form forgot-form" onSubmit={sendReset} noValidate>
+                  <div className="cmxa-eyebrow">Forgot password</div>
+                  <h2>Reset your <span>password</span></h2>
+                  <p className="cmxa-sub">Type the email of your account. We will send you a link to choose a new password.</p>
+                  <div className="cmxa-field">
+                    <input type="email" name="resetEmail" placeholder="Email address" autoComplete="email" value={forgot.email}
+                      onChange={(e) => setForgot((f) => ({ ...f, email: e.target.value, status: f.status === "error" ? "idle" : f.status }))} aria-label="Email address" />
+                    <svg className="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+                  </div>
+                  {forgot.message && <p className={`cmxa-note${forgot.status === "sent" ? " ok" : ""}`} role="status">{forgot.message}</p>}
+                  <button type="submit" className="cmxa-submit" disabled={forgot.status === "sending" || forgot.status === "sent"}>
+                    {forgot.status === "sending" ? "Sending..." : forgot.status === "sent" ? "Email sent" : "Send reset link"}
+                  </button>
+                  <div className="cmxa-row cmxa-back">
+                    <button type="button" className="cmxa-link" onClick={() => setForgot({ open: false, email: "", status: "idle", message: "" })}>← Back to log in</button>
+                  </div>
+                </form>
+              ) : (
               <form className="cmxa-form" onSubmit={handleLogin} noValidate>
                 <div className="cmxa-eyebrow">Welcome back</div>
                 <h2>Log in to <span>continue</span></h2>
@@ -374,22 +412,25 @@ export default function CodeMentorLanding({ onLogin, onRegister }) {
                 </div>
                 <div className={`cmxa-err ${loginValidation.password.touched && !loginValidation.password.valid ? "show" : ""}`}>{loginValidation.password.error}</div>
 
-                <div className="cmxa-row"><a className="cmxa-link" href="#forgot">Forgot password?</a></div>
+                <div className="cmxa-row">
+                  <button type="button" className="cmxa-link" onClick={() => setForgot((f) => ({ ...f, open: true, email: loginData.username.includes("@") ? loginData.username.trim() : f.email }))}>Forgot password?</button>
+                </div>
                 {loginError && <p className="cmxa-note">{loginError}</p>}
                 <button type="submit" className="cmxa-submit" disabled={!isLoginValid || authLoading}>
                   {authLoading ? "Logging in..." : "Log in"}
                 </button>
                 <div className="cmxa-divider">OR CONTINUE WITH</div>
+                {/* Social login is planned for a later version; until then the buttons explain that instead of opening other websites */}
                 <div className="cmxa-social">
-                  <a href="https://accounts.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><FaGoogle /></a>
-                  <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
-                  <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a>
-                  <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
+                  {SOCIAL.map(({ name, Icon }) => (
+                    <button type="button" key={name} aria-label={`${name} (coming soon)`} onClick={() => setLoginError(SOCIAL_SOON)}><Icon /></button>
+                  ))}
                 </div>
                 <p className="cmxa-switch">No account?{" "}
                   <a className="cmxa-link" href="#reg" onClick={(e) => switchAuthPanel("register", e)}>Register here</a>
                 </p>
               </form>
+              )}
             </div>
 
             {/* ---------------- SLIDING TEACHER PANEL ---------------- */}

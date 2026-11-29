@@ -218,6 +218,9 @@ export default function PinkLanding({ onOpenAuth }) {
   };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // phones and tablets: the section links live in a small menu
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuGo = (id) => { setMenuOpen(false); setTimeout(() => scrollTo(id), 60); };
 
   // ----- section triggers (set when a section scrolls into view) -----
   const [roadOn, setRoadOn] = useState(false);
@@ -352,8 +355,18 @@ export default function PinkLanding({ onOpenAuth }) {
             </button>
             <button type="button" className="btn ghost" onClick={() => onOpenAuth("login")}>Log in</button>
             <button type="button" className="btn pri" onClick={() => onOpenAuth("register")}>Start learning</button>
+            <button type="button" className={`menu-btn${menuOpen ? " open" : ""}`} onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
+              <i /><i /><i />
+            </button>
           </div>
         </nav>
+        <div className={`mnav${menuOpen ? " open" : ""}`} inert={!menuOpen}>
+          <button type="button" onClick={() => menuGo("features")}>Features</button>
+          <button type="button" onClick={() => menuGo("roadmap")}>Roadmap</button>
+          <button type="button" onClick={() => menuGo("languages")}>Languages</button>
+          <button type="button" onClick={() => menuGo("how-it-works")}>How it works</button>
+          <button type="button" className="login" onClick={() => { setMenuOpen(false); onOpenAuth("login"); }}>Log in</button>
+        </div>
       </header>
 
       <main>

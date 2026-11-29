@@ -206,7 +206,7 @@ function RoadmapView({ data, onToggle, onEnrollTrack, burst }) {
       {track && (
         <div className="rm-banner rise">
           <span className="rm-banner-ic"><Sparkles size={20} /></span>
-          <p><b>Good news!</b> {track.label} has a full CodeMentor  course with 20 levels, quizzes, projects and a certificate.</p>
+          <p><b>Good news!</b> {track.label} has a full CodeMentorX course with 20 levels, quizzes, projects and a certificate.</p>
           <button type="button" className="rm-btn pri sm" onClick={() => onEnrollTrack && onEnrollTrack(builtInTrack)}>Open the {track.label} course →</button>
         </div>
       )}
@@ -373,6 +373,14 @@ export default function RoadmapPage({ onBack, onEnrollTrack }) {
     setOpening(false);
   }
 
+  // Module 2.4: weak topics from the student's level tests (MCQ reports)
+  const [weak, setWeak] = useState({ label: "", topics: [] });
+  useEffect(() => {
+    let alive = true;
+    apiRequest("/api/roadmaps/weak-topics").then((d) => { if (alive && d?.topics) setWeak(d); }).catch(() => { /* not important */ });
+    return () => { alive = false; };
+  }, []);
+
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -385,16 +393,17 @@ export default function RoadmapPage({ onBack, onEnrollTrack }) {
     // load once on open
   }, []);
 
-  async function generate(e) {
-    e.preventDefault();
-    const topic = form.topic.trim();
+  async function generate(e, fromWeak = false) {
+    e?.preventDefault();
+    const topic = fromWeak ? `${weak.label} revision` : form.topic.trim();
     if (!topic) { setError("Type the language or technology you want to learn."); topicRef.current?.focus(); return; }
     setGenerating(true);
     setGenTopic(topic);
     setError("");
     toTop();
     try {
-      const data = await apiRequest("/api/roadmaps", { method: "POST", body: { ...form, topic } });
+      const body = fromWeak ? { fromWeakTopics: true, language: weak.language, experience: form.experience, hoursPerWeek: form.hoursPerWeek } : { ...form, topic };
+      const data = await apiRequest("/api/roadmaps", { method: "POST", body });
       setActive(data);
       await loadList();
       setForm((f) => ({ ...f, topic: "", goal: "" }));
@@ -514,6 +523,14 @@ export default function RoadmapPage({ onBack, onEnrollTrack }) {
                   );
                 })}
               </div>
+            </div>
+          )}
+          {weak.topics?.length > 0 && (
+            <div className="rm-card rm-weak rise">
+              <h3><Target size={18} /> Revise your weak topics</h3>
+              <p>From your {weak.label} level tests. The AI can make a short plan that starts with these.</p>
+              <div className="rm-chips">{weak.topics.slice(0, 6).map((t) => <span key={t.topic}>{t.topic} <em>L{t.level}</em></span>)}</div>
+              <button type="button" className="rm-btn ghost sm" disabled={generating} onClick={() => generate(null, true)}><Sparkles size={15} /> Make a revision plan</button>
             </div>
           )}
           <form className="rm-card rm-form rise" onSubmit={generate}>

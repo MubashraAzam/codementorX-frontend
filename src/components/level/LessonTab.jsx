@@ -5,6 +5,27 @@ import { glide } from "./fx";
 import { Dots, Icon, InlineMd, Md } from "./ui";
 import HintSteps from "./HintSteps";
 
+// Syntax card: flips on tap / click / Enter (and on hover with a mouse)
+function FlipCard({ card }) {
+  const [flip, setFlip] = useState(false);
+  return (
+    <div
+      className={`opc${flip ? " flip" : ""}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={flip}
+      aria-label={`${card.front}: ${card.label}. ${flip ? card.back : "Tap to see an example"}`}
+      onClick={() => setFlip((f) => !f)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlip((f) => !f); } }}
+    >
+      <div className="in">
+        <div className="fa"><b>{card.front}</b><span>{card.label}</span></div>
+        <div className="fa bk"><b>{card.back}</b><span>try it!</span></div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- "How ... decides" diagram (for condition levels) ---------- */
 function cut(s, n) {
   const t = String(s ?? "");
@@ -278,16 +299,9 @@ export default function LessonTab({ ctx, langName, langFence, overview, overview
 
       {overview.cards?.length > 0 && (
         <article className="card rise" style={{ "--d": ".1s" }}>
-          <div className="row"><h3><span className="ic"><Icon name="frame" /></span>Key syntax</h3><span className="kk">Hover a card to flip it</span></div>
+          <div className="row"><h3><span className="ic"><Icon name="frame" /></span>Key syntax</h3><span className="kk">Tap or click a card to flip it</span></div>
           <div className="ops">
-            {overview.cards.map((c, i) => (
-              <div className="opc" key={i} tabIndex={0}>
-                <div className="in">
-                  <div className="fa"><b>{c.front}</b><span>{c.label}</span></div>
-                  <div className="fa bk"><b>{c.back}</b><span>try it!</span></div>
-                </div>
-              </div>
-            ))}
+            {overview.cards.map((c, i) => <FlipCard key={i} card={c} />)}
           </div>
         </article>
       )}
