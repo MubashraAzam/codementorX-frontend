@@ -389,7 +389,7 @@ export default function ChoosePath({ username = "Student", onSelectPath, enrollm
 
       <div className="topwrap">
         <header className="top">
-          <div className="brand"><i>&gt;_</i>CodeMentor<span>-X</span></div>
+          <div className="brand"><i>&gt;_</i>CodeMentor<span></span></div>
           <div className="tr">
             {handleBack && <button type="button" className="btn ghost back-btn" onClick={handleBack}>← Dashboard</button>}
             <button type="button" className="toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>

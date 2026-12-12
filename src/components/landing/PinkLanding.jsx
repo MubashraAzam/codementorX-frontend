@@ -373,7 +373,7 @@ export default function PinkLanding({ onOpenAuth }) {
         {/* ------------------------------ HERO ------------------------------ */}
         <section id="home" className="wrap hero">
           <div>
-            <span className="chip reveal in"><span className="dot" />AI coding mentor · UOG FYP</span>
+            <span className="chip reveal in"><span className="dot" />AI coding mentor ·</span>
             <h1 className="split" ref={heroTitleRef}>
               {heroLines.map((t, i) => <BounceLine key={i} text={t} start={heroStarts[i]} gradient={i === 1 ? grad : null} />)}
             </h1>
@@ -561,7 +561,7 @@ export default function PinkLanding({ onOpenAuth }) {
       <footer>
         <div className="wrap">
           <div className="foot">
-            <span>CodeMentor-X Your Intelligent learning platform.</span>
+            <span>CodeMentor Your Intelligent learning platform.</span>
             <span>Learn. Code. Grow.</span>
           </div>
         </div>

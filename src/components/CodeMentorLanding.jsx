@@ -452,7 +452,7 @@ export default function CodeMentorLanding({ onLogin, onRegister }) {
                     </>
                   ) : (
                     <>
-                      <h3>New to CodeMentor-X?</h3>
+                      <h3>New to CodeMentor ?</h3>
                       <p>Create a free account and start level 1 in minutes.</p>
                       <button type="button" className="cmxa-ghost" onClick={(e) => switchAuthPanel("register", e)}>Create account</button>
                     </>

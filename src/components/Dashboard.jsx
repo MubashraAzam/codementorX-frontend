@@ -445,10 +445,10 @@ export default function Dashboard({
               <button onClick={() => setShowAbout(false)} className="absolute top-6 right-6 w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-500 hover:bg-gray-200 rounded-full"><X size={18}/></button>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm" style={{ background: "linear-gradient(135deg,#6E8BF5,#9B7DF0)" }}><LayoutDashboard size={22} /></div>
-                <h2 className="font-heading font-black text-2xl text-accent">CodeMentorX</h2>
+                <h2 className="font-heading font-black text-2xl text-accent">CodeMentor</h2>
               </div>
               <p className="text-gray-500 font-medium mb-4 leading-relaxed">
-                CodeMentorX is an AI-powered gamified learning platform designed to make coding interactive and fun.
+                CodeMentor is an AI-powered gamified learning platform designed to make coding interactive and fun.
                 Complete 20 gamified levels, build real-world projects, and pass an AI voice interview to claim your verified certificate.
               </p>
               <div className="flex items-center gap-2 text-sm font-bold text-[#8B6FE8] mb-6">

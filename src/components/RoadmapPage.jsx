@@ -206,7 +206,7 @@ function RoadmapView({ data, onToggle, onEnrollTrack, burst }) {
       {track && (
         <div className="rm-banner rise">
           <span className="rm-banner-ic"><Sparkles size={20} /></span>
-          <p><b>Good news!</b> {track.label} has a full CodeMentorX course with 20 levels, quizzes, projects and a certificate.</p>
+          <p><b>Good news!</b> {track.label} has a full CodeMentor course with 20 levels, quizzes, projects and a certificate.</p>
           <button type="button" className="rm-btn pri sm" onClick={() => onEnrollTrack && onEnrollTrack(builtInTrack)}>Open the {track.label} course →</button>
         </div>
       )}

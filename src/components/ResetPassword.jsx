@@ -41,7 +41,7 @@ export default function ResetPassword() {
   return (
     <div className="cmxrp" data-theme={theme}>
       <div className="rp-card">
-        <div className="rp-brand"><i>&gt;_</i>CodeMentor<span>-X</span></div>
+        <div className="rp-brand"><i>&gt;_</i>CodeMentor<span></span></div>
         {state.status === "done" ? (
           <>
             <div className="rp-ok" aria-hidden="true">✓</div>
